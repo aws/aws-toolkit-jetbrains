@@ -1,3 +1,7 @@
+# _4.11_ (2026-12-09)
+- **(Feature)** Add Rider 2026.3 support
+- **(Bug Fix)** Fix Rider .NET Lambda features (gutter icons, handler completion, .NET runtime in run configurations) missing since 3.88: the plugin's .NET backend is bundled again
+
 # _4.10_ (2026-11-18)
 - **(Removal)** Removed support for 2025.3 IDEs
 
