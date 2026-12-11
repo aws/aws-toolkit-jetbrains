@@ -10,23 +10,22 @@ jobs:
   slack_notification:
     runs-on: ubuntu-latest
     if: ${{ !github.event.release.prerelease }}
+    env:
+      # Build the payload as data, not shell source: release text (e.g. an apostrophe in the changelog)
+      # must never be substituted into a `run:` script. toJSON() escapes every field for JSON.
+      PAYLOAD: |
+        {
+          "version": ${{ toJSON(github.event.release.tag_name) }},
+          "releaseLink": ${{ toJSON(github.event.release.html_url) }},
+          "changelog": ${{ toJSON(github.event.release.body) }}
+        }
     steps:
       - name: Print payload
-        run: |
-          echo '{
-            "version": "${{ github.event.release.tag_name }}",
-            "releaseLink": "${{ github.event.release.html_url }}",
-            "changelog": ${{ toJSON(github.event.release.body) }}
-          }'
+        run: printf '%s\n' "$PAYLOAD" | jq .
 
       - name: Send Release Details to Slack
         uses: slackapi/slack-github-action@v1.23.0
         with:
-          payload: |
-            {
-              "version": "${{ github.event.release.tag_name }}",
-              "releaseLink": "${{ github.event.release.html_url }}",
-              "changelog": ${{ toJSON(github.event.release.body) }}
-            }
+          payload: ${{ env.PAYLOAD }}
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
