@@ -10,8 +10,6 @@ import com.intellij.openapi.projectRoots.ProjectJdkTable
 import com.intellij.openapi.roots.ModuleRootManager
 import com.intellij.openapi.roots.ProjectRootManager
 import com.intellij.openapi.util.io.FileUtil
-import com.intellij.psi.JavaPsiFacade
-import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.testFramework.IdeaTestUtil
 import com.intellij.testFramework.runInEdtAndGet
 import com.intellij.testFramework.runInEdtAndWait
@@ -86,7 +84,7 @@ class JavaSamRunningStateTest {
     @Test
     fun addsJavaHomeEnvVarForJavaHandler() {
         val module = this.projectRule.fixture.addModule("main")
-        this.projectRule.fixture.addClass(
+        val handlerFile = this.projectRule.fixture.addClass(
             module,
             """
             package com.example;
@@ -97,7 +95,7 @@ class JavaSamRunningStateTest {
                 }
             }
             """
-        )
+        ).let { runReadAction { it.containingFile.virtualFile } }
         this.projectRule.setUpGradleProject()
 
         val runConfig = createHandlerBasedRunConfiguration(
@@ -116,14 +114,15 @@ class JavaSamRunningStateTest {
         // module the JDK that setUpGradleProject configured, so JAVA_HOME is that module's JDK, not the project mock JDK
         val handlerJdkHome = runReadAction {
             val project = projectRule.project
-            val handler = JavaPsiFacade.getInstance(project).findClass("com.example.LambdaHandler", GlobalSearchScope.allScope(project))
-            val handlerModule = handler?.let { ModuleUtilCore.findModuleForPsiElement(it) }
-            val sdk = handlerModule?.let { ModuleRootManager.getInstance(it).sdk } ?: ProjectRootManager.getInstance(project).projectSdk
-            sdk?.homePath
+            val handlerModule = ModuleUtilCore.findModuleForFile(handlerFile, project)
+            val sdk =
+                handlerModule?.let { ModuleRootManager.getInstance(it).sdk }
+                    ?: ProjectRootManager.getInstance(project).projectSdk
+            checkNotNull(sdk?.homePath) { "no JDK for the handler module" }
         }
-        assertThat(handlerJdkHome).isNotNull()
-        assertThat(request.buildEnvVars).extractingByKey("JAVA_HOME").isEqualTo(FileUtil.toSystemDependentName(handlerJdkHome!!))
+        assertThat(request.buildEnvVars).extractingByKey("JAVA_HOME").isEqualTo(FileUtil.toSystemDependentName(handlerJdkHome))
     }
 
-    private fun getRunConfigState(runConfiguration: LocalLambdaRunConfiguration) = getState(runConfiguration) as SamRunningState
+    private fun getRunConfigState(runConfiguration: LocalLambdaRunConfiguration) =
+        getState(runConfiguration) as SamRunningState
 }
