@@ -83,6 +83,22 @@ configurations {
     }
 }
 
+// IntelliJ Platform Gradle Plugin 2.18+ loads every bundled plugin in the test IDE. On 262 some of them (e.g. Remote
+// Development) need jackson-annotations 2.21 (JsonFormat.Shape.POJO), but tests share one flat classpath where our
+// jackson-annotations 2.17.2 comes first. Use the platform's version on test runtime classpaths only; the plugin
+// distribution keeps 2.17.2 in its own classloader.
+// shortcut: pinned to 262's bundled version; 263 tests pass without it, revisit when jackson is bumped or a profile is added
+if (sdkBranchNumber(ideProfile.community.sdkVersion) == 262) {
+    configurations.matching { it.name.endsWith("estRuntimeClasspath") }.configureEach {
+        resolutionStrategy.eachDependency {
+            if (requested.group == "com.fasterxml.jackson.core" && requested.name == "jackson-annotations") {
+                useVersion("2.21")
+                because("IntelliJ 2026.2 bundled plugins need jackson-annotations 2.21 on the shared test classpath")
+            }
+        }
+    }
+}
+
 tasks.processResources {
     // needed because both rider and ultimate include plugin-datagrip.xml which we are fine with
     duplicatesStrategy = DuplicatesStrategy.WARN
