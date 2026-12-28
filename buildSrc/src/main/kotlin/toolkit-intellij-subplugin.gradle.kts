@@ -112,7 +112,11 @@ configurations {
     if (project.name.contains("jetbrains-ultimate") || project.name.contains("jetbrains-rider") || project.name.contains("jetbrains-gateway")) {
         listOf("testCompileClasspath", "testRuntimeClasspath", "testFixturesApi").forEach { configName ->
             findByName(configName)?.apply {
-                exclude(group = "bundledPlugin", module = "com.intellij.java")
+                // ultimate resolves against the same unified IU SDK as core, and with IntelliJ Platform Gradle Plugin
+                // 2.18+ the test IDE loads plugins that expect Java (e.g. the "Internal.Java" action group on 2026.2)
+                if (!project.name.contains("jetbrains-ultimate")) {
+                    exclude(group = "bundledPlugin", module = "com.intellij.java")
+                }
                 exclude(group = "bundledPlugin", module = "org.jetbrains.idea.maven")
                 exclude(group = "bundledPlugin", module = "com.intellij.gradle")
                 exclude(group = "bundledPlugin", module = "com.intellij.properties")
