@@ -112,11 +112,7 @@ configurations {
     if (project.name.contains("jetbrains-ultimate") || project.name.contains("jetbrains-rider") || project.name.contains("jetbrains-gateway")) {
         listOf("testCompileClasspath", "testRuntimeClasspath", "testFixturesApi").forEach { configName ->
             findByName(configName)?.apply {
-                // ultimate resolves against the same unified IU SDK as core, and with IntelliJ Platform Gradle Plugin
-                // 2.18+ the test IDE loads plugins that expect Java (e.g. the "Internal.Java" action group on 2026.2)
-                if (!project.name.contains("jetbrains-ultimate")) {
-                    exclude(group = "bundledPlugin", module = "com.intellij.java")
-                }
+                exclude(group = "bundledPlugin", module = "com.intellij.java")
                 exclude(group = "bundledPlugin", module = "org.jetbrains.idea.maven")
                 exclude(group = "bundledPlugin", module = "com.intellij.gradle")
                 exclude(group = "bundledPlugin", module = "com.intellij.properties")
@@ -235,6 +231,18 @@ tasks.withType<Test>().configureEach {
     val jetbrainsCoreTestResources = project(":plugin-toolkit:jetbrains-core").projectDir.resolve("tst-resources")
     systemProperty("idea.log.config.properties.file", jetbrainsCoreTestResources.resolve("toolkit-test-log.properties"))
     systemProperty("org.gradle.project.ideProfileName", ideProfile.name)
+
+    // IntelliJ Platform Gradle Plugin 2.18+ puts every bundled plugin module on the test classpath. In the 2026.2
+    // jetbrains-ultimate test IDE the Java plugin's intellij.java.xml.dom.impl module registers its internal
+    // UsedIconsListing action before intellij.java.backend registers the "Internal.Java" group, and the logged error
+    // fails most ultimate tests. No ultimate test uses that module, so keep its jar off the test classpath there.
+    // shortcut: 262 + ultimate only (261/263 pass with it); drop when 262 leaves the profile list
+    if (project.name.contains("jetbrains-ultimate") && sdkBranchNumber(ideProfile.community.sdkVersion) == 262) {
+        doFirst {
+            val testClasspath = classpath
+            classpath = testClasspath.filter { !it.path.endsWith("plugins/java/lib/modules/intellij.java.xml.dom.impl.jar") }
+        }
+    }
 }
 
 tasks.withType<JavaExec>().configureEach {
