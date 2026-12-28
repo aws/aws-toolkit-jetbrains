@@ -36,13 +36,13 @@ class LoginBrowserTest : HeavyPlatformTestCase() {
 
     override fun setUp() {
         super.setUp()
-        mockTelemetryService.beforeEach(null)
+        mockTelemetryService.beforeEach(mock())
         sut = TestLoginBrowser(project)
     }
 
     override fun tearDown() {
         try {
-            mockTelemetryService.afterEach(null)
+            mockTelemetryService.afterEach(mock())
         } finally {
             super.tearDown()
         }

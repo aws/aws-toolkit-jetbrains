@@ -124,11 +124,11 @@ sealed class MockClientManagerBase : ExternalResource() {
 class MockClientManagerRule : MockClientManagerBase()
 
 class MockClientManagerExtension : MockClientManagerBase(), BeforeEachCallback, AfterEachCallback {
-    override fun beforeEach(context: ExtensionContext?) {
+    override fun beforeEach(context: ExtensionContext) {
         before()
     }
 
-    override fun afterEach(context: ExtensionContext?) {
+    override fun afterEach(context: ExtensionContext) {
         after()
     }
 }

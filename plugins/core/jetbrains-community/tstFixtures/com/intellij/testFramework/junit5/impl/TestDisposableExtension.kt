@@ -54,9 +54,8 @@ private const val testDisposableKey = "test disposable"
 
 private fun ExtensionContext.testDisposable(): CheckedDisposable {
     return getStore(ExtensionContext.Namespace.GLOBAL)
-        .computeIfAbsent(testDisposableKey) {
-            Disposer.newCheckedDisposable(uniqueId)
-        }
+        // typed overload: JUnit 6 adds a member computeIfAbsent(K, Function) that shadows the untyped helper below
+        .getOrComputeIfAbsent(testDisposableKey, { Disposer.newCheckedDisposable(uniqueId) }, CheckedDisposable::class.java)!!
 }
 
 private fun ExtensionContext.testDisposableIfRequested(): CheckedDisposable? {
@@ -64,7 +63,7 @@ private fun ExtensionContext.testDisposableIfRequested(): CheckedDisposable? {
         .typedGet(testDisposableKey)
 }
 
-internal inline fun <reified T> ExtensionContext.Store.typedGet(key: String): T {
+internal inline fun <reified T : Any> ExtensionContext.Store.typedGet(key: String): T? {
     return get(key, T::class.java)
 }
 

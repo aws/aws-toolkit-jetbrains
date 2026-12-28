@@ -20,7 +20,7 @@ class SsoLoginExtension : DisposableRule(), BeforeEachCallback, AfterEachCallbac
         MockSsoLoginCallbackProvider.Companion.getInstance().provider = TestSsoPrompt(ssoSecret)
     }
 
-    override fun afterEach(context: ExtensionContext?) {
+    override fun afterEach(context: ExtensionContext) {
         MockSsoLoginCallbackProvider.Companion.getInstance().provider = null
 
         // todo: is there a better way to do this

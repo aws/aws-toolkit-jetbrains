@@ -15,7 +15,7 @@ import java.util.stream.Stream
 class SsoUrlIdentifierTest {
     companion object {
         class ValidArgs : ArgumentsProvider {
-            override fun provideArguments(context: ExtensionContext?) = Stream.of(
+            override fun provideArguments(context: ExtensionContext) = Stream.of(
                 Arguments.of("https://test.awsapps.com/start", "test"),
                 Arguments.of("https://identitycenter.amazonaws.com/ssoins-something", "ssoins-something"),
                 Arguments.of("https://identitycenter.amazonaws.com.cn/ssoins-something", "ssoins-something"),
@@ -30,7 +30,7 @@ class SsoUrlIdentifierTest {
         }
 
         class InvalidArgs : ArgumentsProvider {
-            override fun provideArguments(context: ExtensionContext?) = Stream.of(
+            override fun provideArguments(context: ExtensionContext) = Stream.of(
                 Arguments.of("https://identitycenter.amazonaws.com/ssoins-something;;\\];\\;\\;12\\;3''1'\\'31\\23'\\\"\"\"|\\\\_{}}}]]"),
                 Arguments.of("https://identitycenter.amazonaws.com/ssoins-something, scopes=[injecthere:completions]"),
                 Arguments.of("!@#\$%^&*()!@"),

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.extension.ExtensionContext
 class RegistryExtension : AfterEachCallback {
     private val oldValues = mutableMapOf<String, Pair<RegistryValue, String>>()
 
-    override fun afterEach(context: ExtensionContext?) {
+    override fun afterEach(context: ExtensionContext) {
         oldValues.forEach { _, (key, value) -> key.setValue(value) }
     }
 

@@ -63,11 +63,11 @@ sealed class MockTelemetryServiceBase : ExternalResource() {
 class MockTelemetryServiceRule : MockTelemetryServiceBase()
 
 class MockTelemetryServiceExtension : MockTelemetryServiceBase(), BeforeEachCallback, AfterEachCallback {
-    override fun beforeEach(context: ExtensionContext?) {
+    override fun beforeEach(context: ExtensionContext) {
         before()
     }
 
-    override fun afterEach(context: ExtensionContext?) {
+    override fun afterEach(context: ExtensionContext) {
         after()
     }
 }
