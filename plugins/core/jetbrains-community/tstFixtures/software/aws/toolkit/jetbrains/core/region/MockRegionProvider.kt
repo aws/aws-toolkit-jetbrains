@@ -117,7 +117,7 @@ sealed class MockRegionProviderBase : ApplicationRule() {
 class MockRegionProviderRule : MockRegionProviderBase()
 
 class MockRegionProviderExtension : MockRegionProviderBase(), AfterEachCallback {
-    override fun afterEach(context: ExtensionContext?) {
+    override fun afterEach(context: ExtensionContext) {
         after()
     }
 }

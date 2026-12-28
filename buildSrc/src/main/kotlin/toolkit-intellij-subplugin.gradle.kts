@@ -72,6 +72,13 @@ configurations {
                 useVersion("2.11.0")
                 because("CVE-2022-25647 requires Gson >= 2.8.9")
             }
+
+            // 263's test-framework-junit5 auto-registers extensions that call JUnit 6 API
+            // (ExtensionContext.Store.computeIfAbsent); with 5.x first on the classpath they fail with NoSuchMethodError
+            if (requested.group.startsWith("org.junit") && sdkBranchNumber(ideProfile.community.sdkVersion).let { it != null && it >= 263 }) {
+                useVersion(versionCatalog.findVersion("junit6").get().toString())
+                because("IntelliJ 2026.3+ test framework requires JUnit 6")
+            }
         }
     }
 }

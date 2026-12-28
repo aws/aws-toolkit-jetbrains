@@ -399,11 +399,11 @@ class OtelExtension : AfterEachCallback, AfterAllCallback {
         )
     )
 
-    override fun afterEach(context: ExtensionContext?) {
+    override fun afterEach(context: ExtensionContext) {
         reset()
     }
 
-    override fun afterAll(context: ExtensionContext?) {
+    override fun afterAll(context: ExtensionContext) {
         sdk.sdk.shutdown()
     }
 
