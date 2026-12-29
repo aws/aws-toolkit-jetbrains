@@ -21,6 +21,7 @@ import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.stub
+import org.mockito.kotlin.timeout
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyBlocking
@@ -138,6 +139,7 @@ class UploadObjectActionTest : ObjectActionTestBase() {
         val nodes = listOf(dir)
 
         sut.executeAction(nodes)
+        waitForUploadToFinish()
 
         retryableAssert {
             argumentCaptor<String>().apply {
@@ -162,6 +164,7 @@ class UploadObjectActionTest : ObjectActionTestBase() {
         val nodes = listOf(dir)
 
         sut.executeAction(nodes)
+        waitForUploadToFinish()
 
         retryableAssert {
             argumentCaptor<String>().apply {
@@ -187,6 +190,7 @@ class UploadObjectActionTest : ObjectActionTestBase() {
         val nodes = listOf(dir)
 
         sut.executeAction(nodes)
+        waitForUploadToFinish()
 
         retryableAssert {
             argumentCaptor<String>().apply {
@@ -217,6 +221,7 @@ class UploadObjectActionTest : ObjectActionTestBase() {
         val nodes = listOf(dir)
 
         sut.executeAction(nodes)
+        waitForUploadToFinish()
 
         retryableAssert {
             argumentCaptor<String>().apply {
@@ -258,6 +263,7 @@ class UploadObjectActionTest : ObjectActionTestBase() {
         createFileChooserMock(listOf(newFile))
 
         sut.executeAction(emptyList())
+        waitForUploadToFinish()
 
         retryableAssert {
             argumentCaptor<String>().apply {
@@ -270,6 +276,12 @@ class UploadObjectActionTest : ObjectActionTestBase() {
             verify(treeTable).invalidateLevel(treeTable.rootNode)
             verify(treeTable).refresh()
         }
+    }
+
+    // uploadObjects runs on a background coroutine and refresh() is its last call.
+    // Wait for it instead of relying on the 1 s window of retryableAssert, which slow CI agents overrun.
+    private fun waitForUploadToFinish() {
+        verify(treeTable, timeout(30_000)).refresh()
     }
 
     private fun createFileChooserMock(files: List<File>) {
