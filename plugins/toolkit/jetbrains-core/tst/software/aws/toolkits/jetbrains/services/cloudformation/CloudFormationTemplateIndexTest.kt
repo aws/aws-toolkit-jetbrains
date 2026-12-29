@@ -458,7 +458,7 @@ Resources:
     fun `re-indexes BuildMethod added to an already indexed function`() {
         val fixture = projectRule.fixture
 
-        val file = fixture.openFile(
+        fixture.openFile(
             "template.yaml",
             """
 Resources:
@@ -475,7 +475,7 @@ Resources:
             assertThat(CloudFormationTemplateIndex.listFunctions(projectRule.project).single().buildMethod()).isNull()
 
             WriteCommandAction.runWriteCommandAction(projectRule.project) {
-                FileDocumentManager.getInstance().getDocument(file)!!.setText(
+                fixture.editor.document.setText(
                     """
 Resources:
   ServerlessFunction:
