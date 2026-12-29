@@ -83,6 +83,22 @@ configurations {
     }
 }
 
+// IntelliJ Platform Gradle Plugin 2.18+ loads every bundled plugin in the test IDE. On 262 some of them (e.g. Remote
+// Development) need jackson-annotations 2.21 (JsonFormat.Shape.POJO), but tests share one flat classpath where our
+// jackson-annotations 2.17.2 comes first. Use the platform's version on test runtime classpaths only; the plugin
+// distribution keeps 2.17.2 in its own classloader.
+// shortcut: pinned to 262's bundled version; 263 tests pass without it, revisit when jackson is bumped or a profile is added
+if (sdkBranchNumber(ideProfile.community.sdkVersion) == 262) {
+    configurations.matching { it.name.endsWith("estRuntimeClasspath") }.configureEach {
+        resolutionStrategy.eachDependency {
+            if (requested.group == "com.fasterxml.jackson.core" && requested.name == "jackson-annotations") {
+                useVersion("2.21")
+                because("IntelliJ 2026.2 bundled plugins need jackson-annotations 2.21 on the shared test classpath")
+            }
+        }
+    }
+}
+
 tasks.processResources {
     // needed because both rider and ultimate include plugin-datagrip.xml which we are fine with
     duplicatesStrategy = DuplicatesStrategy.WARN
@@ -215,6 +231,18 @@ tasks.withType<Test>().configureEach {
     val jetbrainsCoreTestResources = project(":plugin-toolkit:jetbrains-core").projectDir.resolve("tst-resources")
     systemProperty("idea.log.config.properties.file", jetbrainsCoreTestResources.resolve("toolkit-test-log.properties"))
     systemProperty("org.gradle.project.ideProfileName", ideProfile.name)
+
+    // IntelliJ Platform Gradle Plugin 2.18+ puts every bundled plugin module on the test classpath. In the 2026.2
+    // jetbrains-ultimate test IDE the Java plugin's intellij.java.xml.dom.impl module registers its internal
+    // UsedIconsListing action before intellij.java.backend registers the "Internal.Java" group, and the logged error
+    // fails most ultimate tests. No ultimate test uses that module, so keep its jar off the test classpath there.
+    // shortcut: 262 + ultimate only (261/263 pass with it); drop when 262 leaves the profile list
+    if (project.name.contains("jetbrains-ultimate") && sdkBranchNumber(ideProfile.community.sdkVersion) == 262) {
+        doFirst {
+            val testClasspath = classpath
+            classpath = testClasspath.filter { !it.path.endsWith("plugins/java/lib/modules/intellij.java.xml.dom.impl.jar") }
+        }
+    }
 }
 
 tasks.withType<JavaExec>().configureEach {
