@@ -6,6 +6,7 @@ package software.aws.toolkits.jetbrains.services.s3.editor
 import com.intellij.ide.DataManager
 import com.intellij.testFramework.ProjectRule
 import com.intellij.testFramework.TestApplicationManager
+import com.intellij.testFramework.runInEdtAndGet
 import com.intellij.testFramework.runInEdtAndWait
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Before
@@ -52,8 +53,9 @@ class S3ViewerPanelTest {
 
     @Test
     fun `data provider selected nodes key returns table selected values`() {
+        // TreeUI must only be read on the EDT; reading rowCount from the test thread logs an error while the tree loads
         spinUntil(Duration.ofSeconds(5)) {
-            sut.treeTable.table.rowCount > 0
+            runInEdtAndGet { sut.treeTable.table.rowCount > 0 }
         }
 
         runInEdtAndWait {

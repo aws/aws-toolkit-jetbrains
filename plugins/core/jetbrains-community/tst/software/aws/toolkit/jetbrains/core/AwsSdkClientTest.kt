@@ -41,13 +41,24 @@ class AwsSdkClientTest {
     @JvmField
     val environmentVariableHelper = EnvironmentVariableHelper()
 
+    private var acceptAutomatically = false
+
     @Before
     fun setUp() {
         stubFor(any(urlPathEqualTo("/")).willReturn(aResponse().withStatus(200)))
+        // Up to 2026.2 a headless IDE accepted untrusted certificates; from 2026.3 it rejects them unless
+        // "accept automatically" is on, so turn it on to keep exercising the IDE trust flow
+        @Suppress("DEPRECATION")
+        CertificateManager.getInstance().state.let {
+            acceptAutomatically = it.ACCEPT_AUTOMATICALLY
+            it.ACCEPT_AUTOMATICALLY = true
+        }
     }
 
     @After
     fun tearDown() {
+        @Suppress("DEPRECATION")
+        CertificateManager.getInstance().state.ACCEPT_AUTOMATICALLY = acceptAutomatically
         CertificateManager.getInstance().customTrustManager.removeCertificate("selfsign")
     }
 

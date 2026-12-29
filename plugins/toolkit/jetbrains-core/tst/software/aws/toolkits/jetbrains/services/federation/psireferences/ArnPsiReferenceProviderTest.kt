@@ -6,6 +6,7 @@ package software.aws.toolkits.jetbrains.services.federation.psireferences
 import com.intellij.ide.highlighter.JavaFileType
 import com.intellij.lang.java.JavaLanguage
 import com.intellij.openapi.application.runReadAction
+import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
 import com.intellij.patterns.PlatformPatterns
 import com.intellij.psi.impl.source.resolve.reference.CommentsReferenceContributor
 import com.intellij.psi.impl.source.resolve.reference.ReferenceProvidersRegistry
@@ -19,6 +20,7 @@ import org.junit.Rule
 import org.junit.Test
 import software.aws.toolkit.jetbrains.utils.rules.CodeInsightTestFixtureRule
 import software.aws.toolkit.jetbrains.utils.satisfiesKt
+import java.nio.file.Paths
 
 class ArnPsiReferenceProviderTest {
     @Rule
@@ -94,6 +96,10 @@ class ArnPsiReferenceProviderTest {
                 String partialMatch = "\"$expected\"";
             }
         """.trimIndent()
+
+        // reference providers may load library jars from the Gradle cache; when user.home is a symlink, those jars resolve
+        // under its real path, which the VFS does not allow by default
+        VfsRootAccess.allowRootAccess(projectRule.fixture.testRootDisposable, Paths.get(System.getProperty("user.home")).toRealPath().toString())
 
         // we don't have access to [JavaReferenceContributor] in our sandbox (it comes from the Java Internationalization plugin),
         // so register the PsiDocToken contributor manually to be able to test JavaDoc ARN resolution

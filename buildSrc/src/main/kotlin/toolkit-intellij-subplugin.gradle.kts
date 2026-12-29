@@ -99,6 +99,15 @@ if (sdkBranchNumber(ideProfile.community.sdkVersion) == 262) {
     }
 }
 
+// From 262 the bundled JSON plugin ships its own networknt json-schema-validator (3.x). WireMock pulls in 1.5.0, which
+// comes first on the flat test classpath and breaks the JSON plugin's schema validation (IncompatibleClassChangeError
+// on IntelliJSchemaLoader). No test uses WireMock's JSON schema matcher, so drop the old copy from test runtime only.
+if (sdkBranchNumber(ideProfile.community.sdkVersion).let { it != null && it >= 262 }) {
+    configurations.matching { it.name.endsWith("estRuntimeClasspath") }.configureEach {
+        exclude(group = "com.networknt", module = "json-schema-validator")
+    }
+}
+
 tasks.processResources {
     // needed because both rider and ultimate include plugin-datagrip.xml which we are fine with
     duplicatesStrategy = DuplicatesStrategy.WARN
@@ -240,7 +249,8 @@ tasks.withType<Test>().configureEach {
     if (project.name.contains("jetbrains-ultimate") && sdkBranchNumber(ideProfile.community.sdkVersion) == 262) {
         doFirst {
             val testClasspath = classpath
-            classpath = testClasspath.filter { !it.path.endsWith("plugins/java/lib/modules/intellij.java.xml.dom.impl.jar") }
+            // invariantSeparatorsPath: on Windows the path uses backslashes
+            classpath = testClasspath.filter { !it.invariantSeparatorsPath.endsWith("plugins/java/lib/modules/intellij.java.xml.dom.impl.jar") }
         }
     }
 }
