@@ -7,6 +7,7 @@ import software.aws.toolkits.jetbrains.services.cloudformation.IndexedResource.C
 import software.aws.toolkits.resources.message
 import java.io.DataInput
 import java.io.DataOutput
+import java.util.Objects
 
 /**
  * Immutable data class for indexing [Resource]. Use [from] to create an instance so that it always
@@ -35,9 +36,11 @@ open class IndexedResource protected constructor(val type: String, val indexedPr
         }
     }
 
-    override fun equals(other: Any?): Boolean = this === other || (other as? IndexedResource)?.indexedProperties == indexedProperties
+    // FileBasedIndex skips writing a re-indexed value that equals the stored one, so every indexed field must take part in equals
+    override fun equals(other: Any?): Boolean = this === other ||
+        (other is IndexedResource && other.indexedProperties == indexedProperties && other.indexedMetadata == indexedMetadata)
 
-    override fun hashCode(): Int = indexedProperties.hashCode()
+    override fun hashCode(): Int = Objects.hash(indexedProperties, indexedMetadata)
 
     companion object {
         private fun List<String>.mapScalars(resource: Resource, fn: Resource.(property: String) -> String): Map<String, String> =
