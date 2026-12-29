@@ -6,6 +6,7 @@ package software.aws.toolkit.jetbrains.core.notifications
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
+import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.ProjectRule
 import io.mockk.every
 import io.mockk.mockkStatic
@@ -87,6 +88,9 @@ class NotificationFormatUtilsTest {
     @AfterEach
     fun tearDown() {
         unmockkAll()
+        // JUnit 5 does not run JUnit 4 rules, so close the project ProjectRule opened; a leaked project fails
+        // later tests' leak checks
+        projectRule.projectIfOpened?.let { PlatformTestUtil.forceCloseProjectWithoutSaving(it) }
     }
 
     @Test
