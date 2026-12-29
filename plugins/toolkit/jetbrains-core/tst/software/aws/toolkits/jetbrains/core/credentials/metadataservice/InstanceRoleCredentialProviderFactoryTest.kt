@@ -58,6 +58,8 @@ class InstanceRoleCredentialProviderFactoryTest {
     @Before
     fun setUp() {
         System.setProperty(SdkSystemSetting.AWS_EC2_METADATA_SERVICE_ENDPOINT.property(), "http://localhost:${wireMockRule.port()}")
+        // the SDK reads this system property before the AWS_EC2_METADATA_DISABLED env var, so a host that disables IMDS does not affect the test
+        System.setProperty(SdkSystemSetting.AWS_EC2_METADATA_DISABLED.property(), "false")
 
         profileLoadCallback.stub {
             on { profileLoadCallback.invoke(credentialChangeEvent.capture()) }.thenReturn(Unit)
