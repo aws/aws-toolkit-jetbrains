@@ -3,8 +3,10 @@
 
 package software.aws.toolkit.jetbrains.core.notifications
 
+import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.ProjectRule
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.api.extension.Extension
@@ -20,6 +22,13 @@ class NotificationManagerTest {
     @RegisterExtension
     val testExtension = object : Extension {
         fun getProject() = projectRule.project
+    }
+
+    // JUnit 5 does not run JUnit 4 rules, so close the project ProjectRule opened; a leaked project fails
+    // later tests' leak checks
+    @AfterEach
+    fun tearDown() {
+        projectRule.projectIfOpened?.let { PlatformTestUtil.forceCloseProjectWithoutSaving(it) }
     }
 
     @Test
