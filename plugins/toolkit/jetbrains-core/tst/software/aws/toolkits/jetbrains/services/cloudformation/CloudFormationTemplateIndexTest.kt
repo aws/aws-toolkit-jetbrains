@@ -3,6 +3,9 @@
 
 package software.aws.toolkits.jetbrains.services.cloudformation
 
+import com.intellij.openapi.command.WriteCommandAction
+import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.psi.PsiDocumentManager
 import com.intellij.testFramework.runInEdtAndWait
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Rule
@@ -448,6 +451,48 @@ Resources:
             assertThat(functions).hasSize(1)
             val indexedFunction = functions.toList()[0]
             assertThat(indexedFunction.buildMethod()).isNull()
+        }
+    }
+
+    @Test
+    fun `re-indexes BuildMethod added to an already indexed function`() {
+        val fixture = projectRule.fixture
+
+        fixture.openFile(
+            "template.yaml",
+            """
+Resources:
+  ServerlessFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Code: lambda
+      Handler: lambda::bar
+      Runtime: java8
+"""
+        )
+
+        runInEdtAndWait {
+            assertThat(CloudFormationTemplateIndex.listFunctions(projectRule.project).single().buildMethod()).isNull()
+
+            WriteCommandAction.runWriteCommandAction(projectRule.project) {
+                fixture.editor.document.setText(
+                    """
+Resources:
+  ServerlessFunction:
+    Type: AWS::Lambda::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      Code: lambda
+      Handler: lambda::bar
+      Runtime: java8
+"""
+                )
+            }
+            PsiDocumentManager.getInstance(projectRule.project).commitAllDocuments()
+            FileDocumentManager.getInstance().saveAllDocuments()
+
+            assertThat(CloudFormationTemplateIndex.listFunctions(projectRule.project).single().buildMethod()).isEqualTo("makefile")
         }
     }
 }
