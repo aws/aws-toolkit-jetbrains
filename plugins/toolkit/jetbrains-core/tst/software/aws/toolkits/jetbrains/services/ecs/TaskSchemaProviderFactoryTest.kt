@@ -4,19 +4,15 @@
 package software.aws.toolkits.jetbrains.services.ecs
 
 import com.intellij.openapi.application.PathManager
-import com.intellij.openapi.vfs.impl.http.HttpVirtualFile
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
 import com.intellij.testFramework.DisposableRule
-import com.intellij.testFramework.runInEdtAndGet
 import com.intellij.testFramework.runInEdtAndWait
-import com.jetbrains.jsonSchema.ide.JsonSchemaService
 import com.jetbrains.jsonSchema.impl.inspections.JsonSchemaComplianceInspection
 import org.junit.Rule
 import org.junit.Test
 import software.aws.toolkit.jetbrains.utils.rules.JavaCodeInsightTestFixtureRule
 import software.aws.toolkit.jetbrains.utils.rules.openFile
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
+import software.aws.toolkits.jetbrains.utils.loadRemoteJsonSchemas
 
 class TaskSchemaProviderFactoryTest {
     @Rule
@@ -44,21 +40,7 @@ class TaskSchemaProviderFactoryTest {
                 """.trimIndent()
             )
 
-            val schemaService = JsonSchemaService.Impl.get(projectRule.project)
-
-            // Get the schema and force the download since the framework disables HTTP based schemas
-            val schemas = runInEdtAndGet {
-                schemaService.getSchemaFilesForFile(fixture.file.virtualFile)
-            }
-
-            val wait = CountDownLatch(schemas.size)
-            schemas.filterIsInstance<HttpVirtualFile>().forEach {
-                it.refresh(false, false) {
-                    wait.countDown()
-                }
-            }
-
-            wait.await(5, TimeUnit.SECONDS)
+            loadRemoteJsonSchemas(projectRule.project, fixture.file.virtualFile, disposableRule.disposable)
 
             runInEdtAndWait {
                 fixture.checkHighlighting()
