@@ -1,0 +1,4 @@
+{
+    "type": "bugfix",
+    "description": "Lambda gutter icons now update when `Metadata.BuildMethod` is added to or removed from a function in a SAM/CloudFormation template"
+}
