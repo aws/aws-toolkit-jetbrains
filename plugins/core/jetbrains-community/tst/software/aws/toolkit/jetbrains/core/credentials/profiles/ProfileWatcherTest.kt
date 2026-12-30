@@ -155,6 +155,11 @@ class ProfileWatcherTest {
         val updateCalled = Ref.create(false)
         sut.addListener { updateCalled.set(true) }
 
+        // The native watcher drops a CHANGE event for a path that is one of its last 2 changed paths (NativeFileWatcherImpl.isRepetition),
+        // and only reading the dirty paths clears that memory. On Windows the event for an earlier write to the same file
+        // (e.g. the first write in the edit test) can arrive after the last refresh, so the change below would be dropped. Clear it first.
+        (LocalFileSystem.getInstance() as LocalFileSystemImpl).markSuspiciousFilesDirty(emptyList())
+
         block()
 
         // Wait for fsnotify to see the change
