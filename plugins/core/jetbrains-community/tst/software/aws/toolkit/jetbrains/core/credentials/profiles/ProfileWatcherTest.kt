@@ -155,6 +155,10 @@ class ProfileWatcherTest {
         val updateCalled = Ref.create(false)
         sut.addListener { updateCalled.set(true) }
 
+        // The native watcher ignores a change to one of its last 2 changed paths until the dirty paths are read
+        // (NativeFileWatcherImpl.isRepetition). Read them so a late event from an earlier write can't hide the change below.
+        (LocalFileSystem.getInstance() as LocalFileSystemImpl).markSuspiciousFilesDirty(emptyList())
+
         block()
 
         // Wait for fsnotify to see the change

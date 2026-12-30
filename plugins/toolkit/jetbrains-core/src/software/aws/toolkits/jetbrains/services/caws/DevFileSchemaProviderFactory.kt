@@ -9,7 +9,7 @@ import com.jetbrains.jsonSchema.extension.JsonSchemaFileProvider
 import com.jetbrains.jsonSchema.extension.JsonSchemaProviderFactory
 import com.jetbrains.jsonSchema.extension.SchemaType
 import com.jetbrains.jsonSchema.impl.JsonSchemaVersion
-import com.jetbrains.jsonSchema.remote.JsonFileResolver
+import software.aws.toolkits.jetbrains.utils.remoteJsonSchemaFile
 import software.aws.toolkits.resources.message
 
 class DevFileSchemaProviderFactory : JsonSchemaProviderFactory {
@@ -19,7 +19,9 @@ class DevFileSchemaProviderFactory : JsonSchemaProviderFactory {
 
             override fun isAvailable(file: VirtualFile): Boolean = file.name.matches(Regex("devfile\\.y[a]?ml", RegexOption.IGNORE_CASE))
 
-            override fun getSchemaFile(): VirtualFile? = JsonFileResolver.urlToFile(schemaUrl)
+            override fun getSchemaFile(): VirtualFile? = remoteJsonSchemaFile(schemaUrl)
+
+            override fun getRemoteSource(): String = schemaUrl
 
             override fun getSchemaType(): SchemaType = SchemaType.remoteSchema
 
